@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quazi Fariha Tasnim</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a terminal session as the header, then sections named like directories; cards are panels in a charcoal console with a single mint accent. Single dark theme by choice. */
+:root{
+  --bg:#fbfbf8;
+  --panel:rgba(255,255,255,.94);
+  --panel-2:rgba(244,245,247,.97);
+  --line:#e2e5e9;
+  --ink:#1d232a;
+  --muted:#58616c;
+  --dim:#8a929b;
+  --mint:#138a48;
+  --mint-soft:rgba(19,138,72,.09);
+  --head:#0d1117;
+  --mono:"JetBrains Mono", ui-monospace, Consolas, monospace;
+  --sans:"IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  color-scheme:light;
+}
+/* Mixed accents: each section takes one of four colours in turn. */
+:root{--c1:#138a48;--c2:#a86f00;--c3:#0a78a8;--c4:#c8326c}
+main section:nth-of-type(4n+1){--mint:var(--c1);--mint-soft:rgba(19,138,72,.09)}
+main section:nth-of-type(4n+2){--mint:var(--c2);--mint-soft:rgba(168,111,0,.10)}
+main section:nth-of-type(4n+3){--mint:var(--c3);--mint-soft:rgba(10,120,168,.09)}
+main section:nth-of-type(4n+4){--mint:var(--c4);--mint-soft:rgba(200,50,108,.09)}
+main section .tile.key{border-color:var(--mint)}
+.stat:nth-child(1) b{color:var(--c1)} .stat:nth-child(2) b{color:var(--c2)} .stat:nth-child(3) b{color:var(--c3)} .stat:nth-child(4) b{color:var(--c4)}
+.tree a:nth-of-type(4n+1){color:var(--c1)} .tree a:nth-of-type(4n+2){color:var(--c2)} .tree a:nth-of-type(4n+3){color:var(--c3)} .tree a:nth-of-type(4n+4){color:var(--c4)}
+.nav a:nth-child(4n+1):hover{color:var(--c1)} .nav a:nth-child(4n+2):hover{color:var(--c2)} .nav a:nth-child(4n+3):hover{color:var(--c3)} .nav a:nth-child(4n+4):hover{color:var(--c4)}
+.prompt b{color:var(--c2)}
+html{background:var(--bg)}
+body{background:transparent!important}
+#rain{position:fixed;inset:0;width:100%;height:100%;z-index:-1;opacity:.13;pointer-events:none}
+@media (prefers-reduced-motion: reduce){ #rain{display:none} }
+/* Experience explorer */
+.explorer{display:grid;grid-template-columns:300px 1fr;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.files{background:var(--panel-2);border-right:1px solid var(--line);padding:16px 12px;display:flex;flex-direction:column;gap:6px}
+.files-cmd{font-family:var(--mono);font-size:12.5px;color:var(--dim);margin:0 0 6px 6px}
+.file{display:flex;flex-direction:column;gap:2px;text-align:left;width:100%;background:transparent;border:1px solid transparent;border-radius:8px;padding:10px 12px;cursor:pointer;color:var(--ink);font:inherit}
+.file:hover{border-color:var(--line)}
+.fname{font-family:var(--mono);font-size:14px;color:var(--mint)}
+.fname::before{content:"▸ ";color:var(--dim)}
+.fmeta{font-size:13px;color:var(--muted);line-height:1.4}
+.file[aria-pressed="true"]{background:var(--mint-soft);border-color:var(--mint)}
+.file[aria-pressed="true"] .fname::before{content:"▾ ";color:var(--mint)}
+.viewer{padding:20px 24px 24px}
+.xp-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.xp ul{margin:14px 0 0;padding-left:18px}
+.xp li{margin:6px 0}
+.xp li::marker{color:var(--mint)}
+@media (max-width:760px){ .explorer{grid-template-columns:1fr} .files{border-right:0;border-bottom:1px solid var(--line)} .viewer{padding:18px} }
+*{box-sizing:border-box}
+html,body{margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16.5px;line-height:1.65;-webkit-font-smoothing:antialiased}
+a{color:var(--mint)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--mint);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1060px;margin:0 auto;padding:0 24px}
+@media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} .caret{animation:none!important} }
+
+/* Top bar */
+.topbar{position:sticky;top:0;z-index:10;background:rgba(251,251,248,.9);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:56px}
+.prompt{font-family:var(--mono);font-size:14px;color:var(--muted);white-space:nowrap}
+.prompt b{color:var(--mint);font-weight:500}
+.nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.nav a{font-family:var(--mono);font-size:13px;color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:6px;white-space:nowrap}
+.nav a:hover{color:var(--mint);background:var(--mint-soft)}
+
+/* Hero terminal */
+.hero{padding:56px 0 24px}
+.term{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.term-bar{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--panel-2)}
+.dot{width:11px;height:11px;border-radius:50%}
+.term-bar span.t{font-family:var(--mono);font-size:12.5px;color:var(--dim);margin-left:10px}
+.term-body{padding:28px 32px 32px;font-family:var(--mono)}
+.cmd{color:var(--mint);font-size:14.5px;margin:0}
+.cmd::before{content:"$ ";color:var(--dim)}
+.out{margin:6px 0 22px}
+.name{font-family:var(--sans);font-size:clamp(34px,5.5vw,54px);font-weight:700;letter-spacing:-.02em;line-height:1.05;color:var(--head)}
+.roles{font-size:15px;color:var(--ink)}
+.roles .sep{color:var(--dim);margin:0 8px}
+.about{font-family:var(--sans);font-size:17.5px;color:var(--ink);max-width:66ch;line-height:1.7}
+.caret{display:inline-block;width:9px;height:1.05em;background:var(--mint);vertical-align:-2px;margin-left:4px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.tree{font-family:var(--mono);font-size:14px;line-height:1.7;color:var(--dim);margin:6px 0 24px;white-space:pre;overflow-x:auto}
+.tree a{color:var(--mint);text-decoration:none}
+.tree a:hover{text-decoration:underline;text-underline-offset:3px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.btn{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;font-weight:500;text-decoration:none;padding:10px 18px;border-radius:8px;border:1px solid var(--mint);color:var(--bg);background:var(--mint)}
+.btn:hover{background:transparent;color:var(--mint)}
+.btn.ghost{background:transparent;color:var(--mint)}
+.btn.ghost:hover{background:var(--mint-soft)}
+.btn svg{width:16px;height:16px}
+
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.stat b{display:block;font-family:var(--mono);font-size:22px;font-weight:700;color:var(--mint);font-variant-numeric:tabular-nums;line-height:1.2}
+.stat span{display:block;font-size:13.5px;color:var(--muted);margin-top:4px;line-height:1.4}
+
+/* Sections */
+section{padding:56px 0 4px;scroll-margin-top:64px}
+.path{font-family:var(--mono);font-size:13px;color:var(--dim);margin:0}
+.path b{color:var(--mint);font-weight:500}
+h2{font-size:28px;font-weight:700;letter-spacing:-.015em;margin:4px 0 24px;color:var(--head)}
+h3{font-size:17.5px;font-weight:600;line-height:1.35;margin:0;color:var(--head)}
+p{margin:0}
+.muted{color:var(--muted);font-size:15.5px}
+
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px 24px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+
+.feature{display:flex;flex-direction:column;gap:10px;border-left:3px solid var(--mint)}
+.kind{font-family:var(--mono);font-size:12px;letter-spacing:.04em;color:var(--mint)}
+
+/* Timeline */
+.timeline{list-style:none;margin:0;padding:0;position:relative}
+.timeline::before{content:"";position:absolute;left:7px;top:8px;bottom:8px;width:2px;background:var(--line)}
+.job{position:relative;padding-left:36px;margin-bottom:14px}
+.job::before{content:"";position:absolute;left:0;top:24px;width:16px;height:16px;border-radius:50%;background:var(--bg);border:2px solid var(--mint)}
+.job .panel{padding:0}
+.job summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:18px 22px}
+.job summary::-webkit-details-marker{display:none}
+.job summary:hover h3{color:var(--mint)}
+.org{font-size:15px;color:var(--muted);margin-top:2px}
+.date{font-family:var(--mono);font-size:12.5px;color:var(--mint);background:var(--mint-soft);border-radius:6px;padding:4px 10px;white-space:nowrap}
+.chev{font-family:var(--mono);color:var(--dim);font-size:13px;margin-left:6px;transition:transform .2s}
+details[open] .chev{transform:rotate(90deg)}
+.job .detail{padding:0 22px 20px;border-top:1px solid var(--line)}
+.job ul{margin:14px 0 0;padding-left:18px}
+.job li{margin:5px 0}
+.job li::marker{color:var(--mint)}
+.hint{font-family:var(--mono);font-size:12.5px;color:var(--dim);margin:-12px 0 18px}
+
+/* Filters */
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.filters button{font-family:var(--mono);font-size:13px;color:var(--muted);background:transparent;border:1px solid var(--line);border-radius:6px;padding:6px 12px;cursor:pointer}
+.filters button:hover{color:var(--ink);border-color:var(--dim)}
+.filters button[aria-pressed="true"]{color:var(--bg);background:var(--mint);border-color:var(--mint)}
+.filters .count{opacity:.7;margin-left:4px}
+
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.tile b{font-size:15px;font-weight:600;line-height:1.35;color:var(--head)}
+.tile span.src{font-size:13.5px;color:var(--muted)}
+.tile .type{font-family:var(--mono);font-size:11.5px;color:var(--mint);letter-spacing:.04em}
+.tile.key{border-color:rgba(19,138,72,.4)}
+[hidden]{display:none!important}
+
+.paper-pts{margin:4px 0 0;padding-left:18px;font-size:15px;color:var(--ink)}
+.paper-pts li{margin:4px 0}
+.paper-pts li::marker{color:var(--mint)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:0}
+.chips li{font-family:var(--mono);font-size:13px;color:var(--ink);background:var(--panel-2);border:1px solid var(--line);border-radius:6px;padding:6px 12px}
+.skillgroup + .skillgroup{margin-top:18px}
+.skillgroup p{font-family:var(--mono);font-size:12.5px;color:var(--mint);margin-bottom:8px}
+
+.proj h3{font-size:16.5px}
+.proj p{font-size:15px;color:var(--muted);margin-top:6px}
+.proj .stack{font-family:var(--mono);font-size:12.5px;color:var(--mint);margin-top:10px}
+
+footer{margin-top:64px;border-top:1px solid var(--line);padding:24px 0;font-family:var(--mono);font-size:13px;color:var(--dim)}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+@media (max-width:860px){ .stats{grid-template-columns:repeat(2,minmax(0,1fr))} .prompt{display:none} }
+@media (max-width:520px){ .term-body{padding:22px 18px} .panel{padding:18px} .job summary{padding:16px 18px} .job .detail{padding:0 18px 18px} }
+</style>
+</head>
+<body id="top">
+<canvas id="rain" aria-hidden="true"></canvas>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="prompt"><b>fariha@berlin</b>:~$</span>
+    <nav class="nav" aria-label="Sections">
+      <a href="#highlights">./highlights</a>
+      <a href="#experience">./experience</a>
+      <a href="#education">./education</a>
+      <a href="#awards">./awards</a>
+      <a href="#cisco">./certifications</a>
+      <a href="#skills">./skills</a>
+      <a href="#volunteering">./volunteering</a>
+      <a href="#projects">./projects</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="hero" aria-label="Introduction" style="padding-top:48px">
+    <div class="term">
+      <div class="term-bar" aria-hidden="true">
+        <span class="dot" style="background:#ff5f57"></span><span class="dot" style="background:#febc2e"></span><span class="dot" style="background:#28c840"></span>
+        <span class="t">fariha@berlin — bash</span>
+      </div>
+      <div class="term-body">
+        <p class="cmd">whoami</p>
+        <div class="out"><h1 class="name" data-type>Quazi Fariha Tasnim</h1></div>
+
+        <p class="cmd">cat role.txt</p>
+        <div class="out roles" data-type>Cybersecurity Graduate Student<span class="sep">|</span>Cisco Networking Academy Instructor<span class="sep">|</span>Berlin, Germany</div>
+
+        <p class="cmd">cat about.txt</p>
+        <div class="out"><p class="about" data-type>My journey in technology began with networking and grew through teaching, industry work and continuous learning. After working as a Cisco Networking Academy instructor, university lecturer and Technical Support Engineer, I now focus on cybersecurity, with an interest in connecting academic research to real-world application.<span class="caret" id="herocaret" aria-hidden="true"></span></p></div>
+
+        <p class="cmd">cat research_interests.txt</p>
+        <div class="out roles">Security of LLM-integrated applications<span class="sep">|</span>AI security<span class="sep">|</span>Network security</div>
+
+        <p class="cmd">tree -L 2 ~</p>
+        <pre class="out tree" aria-label="Site map"><a href="#top">~</a>
+├── <a href="#highlights">highlights/</a>
+├── <a href="#experience">experience/</a>
+├── <a href="#education">education/</a>
+├── <a href="#awards">awards/</a>
+├── certifications/
+│   ├── <a href="#cisco">cisco/</a>
+│   ├── <a href="#redhat">redhat/</a>
+│   └── <a href="#coursera">coursera/</a>
+├── <a href="#skills">skills/</a>
+├── <a href="#volunteering">volunteering/</a>
+└── <a href="#projects">projects/</a></pre>
+
+        <div class="actions">
+          <a class="btn" href="https://www.linkedin.com/in/qfarihatasnim" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM9 9h3.8v1.7h.05c.53-1 1.83-2.05 3.77-2.05C20.6 8.65 21 11.2 21 14.4V21h-4v-5.8c0-1.4-.03-3.2-1.95-3.2-1.95 0-2.25 1.52-2.25 3.1V21H9z"/></svg>LinkedIn</a>
+          <a class="btn ghost" href="#experience">view experience →</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><b>~4 years</b><span>Teaching CCNA with Cisco Networking Academy</span></div>
+      <div class="stat"><b>1st place</b><span>CyberMACS Winter School Hackathon 2026</span></div>
+      <div class="stat"><b>IACyC 2026</b><span>Co-authored conference paper on LLM security</span></div>
+      <div class="stat"><b>3.95 / 4.00</b><span>BSc CGPA, Summa Cum Laude</span></div>
+    </div>
+  </section>
+
+  <main>
+
+    <section id="highlights">
+      <p class="path">~/<b>highlights</b></p>
+      <h2>Research &amp; competitions</h2>
+      <div class="grid g2">
+        <article class="panel feature">
+          <span class="kind">conference paper · IACyC 2026</span>
+          <h3>An Empirical Study of Layered Defenses Against Semantic Attacks on LLM-Integrated Applications</h3>
+          <p class="muted">S. M. Dedar Alam, <b style="color:var(--head)">Quazi Fariha Tasnim</b>, Mahdi Mohammad Shibli</p>
+          <ul class="paper-pts">
+            <li>Evaluated five defence settings on a tool-using LLM agent: 215 test inputs, two models, 6,450 trials, with attack success measured by logged forbidden actions</li>
+            <li>Found that the WAF and rule-based guardrail profiles covered different attacks; only the setup adding a tool-execution policy reduced logged impact to zero</li>
+          </ul>
+        </article>
+        <article class="panel feature">
+          <span class="kind">hackathon · 1st place overall &amp; track A</span>
+          <h3>AquaLock SIS · CyberMACS Winter School 2026</h3>
+          <p class="muted">Winning entry in “Defend What Matters” (Track A: Resilience Under Attack) with Team PureIT: a physics-based safety-interlock simulation that blocks malicious chemical-dosing commands in water-treatment systems.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="experience">
+      <p class="path">~/<b>experience</b></p>
+      <h2>Professional experience</h2>
+      <p class="hint">// select a file to open it</p>
+      <div class="explorer">
+        <div class="files" role="group" aria-label="Roles">
+          <p class="files-cmd">$ ls ~/experience</p>
+          <button type="button" class="file" aria-pressed="true" data-xp="xp-aiub"><span class="fname">cisco_instructor.md</span><span class="fmeta">Junior Lecturer &amp; Cisco NetAcad Instructor · AIUB</span></button>
+          <button type="button" class="file" aria-pressed="false" data-xp="xp-bdfare"><span class="fname">technical_support.md</span><span class="fmeta">Technical Support Engineer · Bdfare</span></button>
+          <button type="button" class="file" aria-pressed="false" data-xp="xp-synesis"><span class="fname">internship.md</span><span class="fmeta">Intern · Synesis IT</span></button>
+        </div>
+        <div class="viewer">
+          <div id="xp-aiub" class="xp">
+            <p class="files-cmd">$ cat cisco_instructor.md</p>
+            <div class="xp-head"><div><h3>Junior Lecturer &amp; Cisco Networking Academy Instructor</h3><div class="org">AIUB Institute of Continuing Education</div></div><span class="date">Nov 2021 – Aug 2025</span></div>
+            <ul>
+              <li>Delivered Cisco Networking Academy CCNA programmes to local and international learners of diverse ages and professional backgrounds</li>
+              <li>Taught computer networks and discrete mathematics, served as course facilitator, and provided academic counselling</li>
+              <li>Organised and delivered seminars, a CCNA career webinar (CCNA for Career Growth), a hands-on connectivity workshop and a Linux bootcamp</li>
+              <li>Contributed articles to the AIUBICEInsights series</li>
+            </ul>
+          </div>
+          <div id="xp-bdfare" class="xp" hidden>
+            <p class="files-cmd">$ cat technical_support.md</p>
+            <div class="xp-head"><div><h3>Technical Support Engineer</h3><div class="org">Bdfare Bangladesh Limited</div></div><span class="date">Jul 2024 – Aug 2025</span></div>
+            <ul>
+              <li>Owned end-to-end API onboarding and integration for partners as their primary technical point of contact</li>
+              <li>Coordinated partner requests and sandbox provisioning to keep integrations on schedule</li>
+              <li>Diagnosed integration issues through API log analysis and validated implementations against test cases</li>
+              <li>Provided post-integration support that sustained long-term client relationships</li>
+            </ul>
+          </div>
+          <div id="xp-synesis" class="xp" hidden>
+            <p class="files-cmd">$ cat internship.md</p>
+            <div class="xp-head"><div><h3>Intern, Business Solution Team</h3><div class="org">Synesis IT Ltd.</div></div><span class="date">Dec 2020 – Feb 2021</span></div>
+            <ul>
+              <li>Drafted technical proposals in response to expressions of interest, with high-level architecture and module diagrams</li>
+              <li>Produced user manuals and maintained tender submission documentation</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="education">
+      <p class="path">~/<b>education</b></p>
+      <h2>Academic background</h2>
+      <div class="grid g2">
+        <article class="panel">
+          <span class="date">Sep 2025 – Sep 2027 (expected)</span>
+          <h3 style="margin-top:12px">Erasmus Mundus Joint Master in Cybersecurity (CyberMACS)</h3>
+          <p class="org">Kadir Has University, Istanbul · SRH University of Applied Sciences, Berlin</p>
+          <p class="muted" style="margin-top:10px">Year 1 at Kadir Has University, CGPA 3.68 / 4.00. Year 2 at SRH University of Applied Sciences, Berlin Campus. Conducted CCNA classes for fellow CyberMACS students.</p>
+        </article>
+        <article class="panel">
+          <span class="date">Jul 2017 – Oct 2021</span>
+          <h3 style="margin-top:12px">BSc in Computer Information Systems</h3>
+          <p class="org">American International University–Bangladesh</p>
+          <p class="muted" style="margin-top:10px">Summa Cum Laude, CGPA 3.95 / 4.00; Dean's List in four semesters. Electives in Human–Computer Interaction, Network Security, and Data Warehousing &amp; Data Mining.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="awards">
+      <p class="path">~/<b>awards</b></p>
+      <h2>Awards</h2>
+      <div class="tiles">
+        <div class="tile"><span class="type">cisco networking academy · 2025</span><b>Instructor Excellence Award, Expert Level</b></div>
+        <div class="tile"><span class="type">cisco networking academy · 2023 &amp; 2024</span><b>Instructor Excellence Award, Advanced Level</b></div>
+        <div class="tile"><span class="type">cisco networking academy · 2021</span><b>Top Female Scorer, Networking Skills Competition Bangladesh</b></div>
+        <div class="tile"><span class="type">aiub</span><b>Summa Cum Laude</b></div>
+        <div class="tile"><span class="type">aiub · 2018–2020</span><b>Dean's List Award, four semesters</b></div>
+      </div>
+    </section>
+
+    <section id="cisco">
+      <p class="path">~/<b>certifications/cisco</b></p>
+      <h2>Cisco certifications</h2>
+      <div class="tiles">
+        <div class="tile key"><span class="type">certification</span><b>Cisco Certified Network Associate (CCNA)</b><span class="src">Cisco · certified 2021</span></div>
+        <div class="tile key"><span class="type">instructor · active</span><b>CCNA Instructor</b><span class="src">Cisco Networking Academy</span></div>
+        <div class="tile"><span class="type">training</span><b>CyberOps Associate</b><span class="src">Cisco Networking Academy</span></div>
+        <div class="tile"><span class="type">course</span><b>Network Security</b><span class="src">Cisco Networking Academy</span></div>
+        <div class="tile"><span class="type">course</span><b>IoT Fundamentals: Connecting Things</b><span class="src">Cisco Networking Academy</span></div>
+      </div>
+    </section>
+
+    <section id="redhat">
+      <p class="path">~/<b>certifications/redhat</b></p>
+      <h2>Red Hat training</h2>
+      <div class="tiles">
+        <div class="tile"><span class="type">training</span><b>Red Hat Certified System Administrator</b><span class="src">Red Hat · training completed</span></div>
+      </div>
+    </section>
+
+    <section id="coursera">
+      <p class="path">~/<b>certifications/coursera</b></p>
+      <h2>Coursera courses</h2>
+      <div class="filters" role="group" aria-label="Filter Coursera courses" data-target="cred"></div>
+      <div class="tiles" id="cred">
+        <div class="tile" data-cat="systems"><span class="type">systems &amp; support</span><b>Technical Support Fundamentals</b><span class="src">Google</span></div>
+        <div class="tile" data-cat="systems"><span class="type">systems &amp; support</span><b>The Bits and Bytes of Computer Networking</b><span class="src">Google</span></div>
+        <div class="tile" data-cat="software"><span class="type">software &amp; design</span><b>Human-Centered Design: An Introduction</b><span class="src">UC San Diego</span></div>
+        <div class="tile" data-cat="software"><span class="type">software &amp; design</span><b>Software Processes and Agile Practices</b><span class="src">University of Alberta</span></div>
+        <div class="tile" data-cat="software"><span class="type">software &amp; design</span><b>Client Needs &amp; Software Requirements</b><span class="src">University of Alberta</span></div>
+        <div class="tile" data-cat="software"><span class="type">software &amp; design</span><b>Agile Planning for Software Products</b><span class="src">University of Alberta</span></div>
+        <div class="tile" data-cat="software"><span class="type">software &amp; design</span><b>Reviews &amp; Metrics for Software Improvements</b><span class="src">University of Alberta</span></div>
+        <div class="tile" data-cat="software"><span class="type">software &amp; design</span><b>Agile with Atlassian Jira</b><span class="src">Atlassian</span></div>
+        <div class="tile" data-cat="business"><span class="type">business</span><b>Initiating and Planning Projects</b><span class="src">UC Irvine</span></div>
+        <div class="tile" data-cat="business"><span class="type">business</span><b>High-Impact Business Writing</b><span class="src">UC Irvine</span></div>
+        <div class="tile" data-cat="business"><span class="type">business</span><b>Excel Skills for Business: Essentials</b><span class="src">Macquarie University</span></div>
+        <div class="tile" data-cat="business"><span class="type">business</span><b>Marketing in a Digital World</b><span class="src">University of Illinois</span></div>
+      </div>
+    </section>
+
+    <section id="skills">
+      <p class="path">~/<b>skills</b></p>
+      <h2>Technical toolkit</h2>
+      <div class="panel">
+        <div class="skillgroup"><p>// networking &amp; security</p><ul class="chips"><li>Routing &amp; switching</li><li>Wireshark (packet capture, troubleshooting)</li><li>Cisco Packet Tracer</li><li>GNS3</li><li>Linux CLI (network configuration, troubleshooting)</li></ul></div>
+        <div class="skillgroup"><p>// penetration testing (coursework)</p><ul class="chips"><li>Nmap</li><li>Shodan</li><li>Metasploit</li><li>Burp Suite</li><li>sqlmap</li><li>DVWA web testing (incl. XSS)</li></ul></div>
+        <div class="skillgroup"><p>// cryptography (coursework)</p><ul class="chips"><li>RSA</li><li>Digital signatures</li><li>SHA-256</li><li>Classical-cipher analysis</li><li>DES cryptanalysis concepts</li></ul></div>
+        <div class="skillgroup"><p>// systems &amp; integration</p><ul class="chips"><li>API integration</li><li>VMware Workstation</li><li>VirtualBox</li><li>SQL</li></ul></div>
+        <div class="skillgroup"><p>// programming &amp; web (studied)</p><ul class="chips"><li>Python</li><li>C</li><li>C++</li><li>C#</li><li>Java</li><li>PHP</li><li>HTML</li><li>CSS</li></ul></div>
+        <div class="skillgroup"><p>// design &amp; diagrams</p><ul class="chips"><li>UML</li><li>ER diagrams</li><li>draw.io</li><li>Dia</li><li>Lucidchart</li></ul></div>
+        <div class="skillgroup"><p>// language</p><ul class="chips"><li>English: IELTS 7.5 overall (L 8.5 · R 7.5 · W 6.5 · S 7.0)</li></ul></div>
+      </div>
+    </section>
+
+    <section id="volunteering">
+      <p class="path">~/<b>volunteering</b></p>
+      <h2>Community involvement</h2>
+      <div class="grid g3">
+        <article class="panel"><span class="kind">general member</span><h3 style="margin-top:6px">AIUB Social Welfare Club (SHOMOY)</h3><p class="muted" style="margin-top:8px">Volunteered with Habitat for Humanity's house-building programme, Kathpencil Pathshala (child education and nourishment), a winter clothing fundraiser and Ideas Challenge 2018.</p></article>
+        <article class="panel"><span class="kind">volunteer · 2017</span><h3 style="margin-top:6px">Rotaract Club of Mukto Swodesh</h3><p class="muted" style="margin-top:8px">Supported “A Day with Street Children”, a recreational event for children at Airport Railway Station.</p></article>
+        <article class="panel"><span class="kind">volunteer</span><h3 style="margin-top:6px">AIUB Photography Club</h3><p class="muted" style="margin-top:8px">Volunteered at club events and competed in the intra-club photo contest.</p></article>
+      </div>
+    </section>
+
+    <section id="projects">
+      <p class="path">~/<b>projects</b></p>
+      <h2>Undergraduate projects</h2>
+      <div class="filters" role="group" aria-label="Filter projects" data-target="proj"></div>
+      <div class="grid g2" id="proj">
+        <article class="panel proj" data-cat="iot"><span class="kind">final year project</span><h3 style="margin-top:6px">Smart Traffic Regulation System</h3><p>IoT-based traffic management for Bangladesh: verifies buses and drivers against a central network, regulates high-risk bus stops, and flags speeding and reckless driving.</p><div class="stack">IoT · Java (Android) · PHP</div></article>
+        <article class="panel proj" data-cat="iot"><span class="kind">term paper</span><h3 style="margin-top:6px">Automatic Braking System with Blockchain</h3><p>Term paper on implementing automatic braking using blockchain and an ultrasonic sensor.</p><div class="stack">Blockchain · Sensors</div></article>
+        <article class="panel proj" data-cat="design"><span class="kind">software requirements</span><h3 style="margin-top:6px">Vaccine Immunization System</h3><p>Requirements and design for a centralised infant vaccination tracker with unique IDs from birth and automated dose reminders for parents.</p><div class="stack">UML · Dia · draw.io</div></article>
+        <article class="panel proj" data-cat="web"><span class="kind">web application</span><h3 style="margin-top:6px">Online Education Portal</h3><p>Course and materials portal where students can request help from instructors during their office hours.</p><div class="stack">PHP · HTML · MySQL</div></article>
+        <article class="panel proj" data-cat="data"><span class="kind">database system</span><h3 style="margin-top:6px">Burger Shop Management System</h3><p>Relational database for a burger shop's staff, menu items and billing, with reporting queries.</p><div class="stack">SQL · Oracle · C#</div></article>
+        <article class="panel proj" data-cat="desktop"><span class="kind">desktop application</span><h3 style="margin-top:6px">Blood Donor Management System</h3><p>Donor registry for finding available blood donors, with donor availability status and donation requests.</p><div class="stack">C# · Visual Studio</div></article>
+        <article class="panel proj" data-cat="desktop"><span class="kind">desktop application</span><h3 style="margin-top:6px">Media Player</h3><p>Java desktop application for loading and playing video files.</p><div class="stack">Java · NetBeans</div></article>
+        <article class="panel proj" data-cat="design"><span class="kind">analysis &amp; design</span><h3 style="margin-top:6px">Online Laundry Service</h3><p>System design for home pick-up and delivery, with live processing status and ready-for-delivery alerts.</p><div class="stack">UML · Dia · draw.io</div></article>
+      </div>
+    </section>
+
+    <section id="next" aria-label="More to come">
+      <div class="term">
+        <div class="term-bar" aria-hidden="true">
+          <span class="dot" style="background:#ff5f57"></span><span class="dot" style="background:#febc2e"></span><span class="dot" style="background:#28c840"></span>
+          <span class="t">fariha@berlin — bash</span>
+        </div>
+        <div class="term-body">
+          <p class="cmd">ls ~/in-progress</p>
+          <div class="out" style="margin-bottom:0"><p class="about">Working on new things. More to come<span class="caret" style="animation-duration:1.2s" aria-hidden="true"></span></p></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<footer>
+  <div class="wrap"><span>© Quazi Fariha Tasnim</span><span>Berlin, Germany</span></div>
+</footer>
+
+<script>
+/* Filter buttons */
+const FILTERS = {
+  cred: [["all","all"],["systems","systems & support"],["software","software & design"],["business","business"]],
+  proj: [["all","all"],["iot","iot & hardware"],["web","web"],["data","database"],["desktop","desktop"],["design","analysis & design"]]
+};
+document.querySelectorAll('.filters').forEach(group => {
+  const target = document.getElementById(group.dataset.target);
+  const items = [...target.children];
+  FILTERS[group.dataset.target].forEach(([key,label], i) => {
+    const n = key === 'all' ? items.length : items.filter(el => el.dataset.cat.split(' ').includes(key)).length;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
+    b.innerHTML = label + '<span class="count">' + n + '</span>';
+    b.addEventListener('click', () => {
+      group.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed','false'));
+      b.setAttribute('aria-pressed','true');
+      items.forEach(el => { el.hidden = !(key === 'all' || el.dataset.cat.split(' ').includes(key)); });
+    });
+    group.appendChild(b);
+  });
+});
+
+/* Typing effect: text is present in the HTML; it is re-typed only when motion is allowed. */
+(function(){
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const els = [...document.querySelectorAll('[data-type]')];
+  const saved = els.map(el => el.innerHTML);
+  const caret = document.getElementById('herocaret');
+  els.forEach(el => { el.style.minHeight = el.offsetHeight + 'px'; });
+  function typeEl(el, html, speed){
+    return new Promise(done => {
+      const tmp = document.createElement('div'); tmp.innerHTML = html;
+      if (caret && tmp.querySelector('.caret')) tmp.querySelector('.caret').remove();
+      const nodes = [...tmp.childNodes];
+      el.innerHTML = '';
+      let ni = 0, ci = 0, cur = null;
+      (function step(){
+        if (ni >= nodes.length){ done(); return; }
+        const n = nodes[ni];
+        if (n.nodeType === 3){
+          if (!cur){ cur = document.createTextNode(''); el.appendChild(cur); }
+          const chunk = speed < 10 ? 3 : 1;
+          cur.data += n.data.slice(ci, ci + chunk); ci += chunk;
+          if (ci >= n.data.length){ ni++; ci = 0; cur = null; }
+        } else { el.appendChild(n.cloneNode(true)); ni++; }
+        setTimeout(step, speed);
+      })();
+    });
+  }
+  (async () => {
+    await typeEl(els[0], saved[0], 45);
+    await typeEl(els[1], saved[1], 18);
+    await typeEl(els[2], saved[2], 6);
+    if (caret) els[2].appendChild(caret);
+  })();
+})();
+</script>
+<script>
+(function(){
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const c=document.getElementById('rain'), x=c.getContext('2d');
+  const chars='01アイウエオカキクケコサシスセソタチツテトナニヌネノ<>/{}$#';
+  let w,h,cols,drops,fs=16; const PAL=['#22b35e','#e0a100','#1597d0','#e0477f'];
+  function size(){ w=c.width=innerWidth; h=c.height=innerHeight; cols=Math.floor(w/fs); drops=Array.from({length:cols},()=>Math.random()*h/fs); }
+  size(); addEventListener('resize',size);
+  let last=0;
+  function draw(t){
+    if(t-last>55){ last=t;
+      x.fillStyle='rgba(251,251,248,0.14)'; x.fillRect(0,0,w,h);
+      x.font=fs+'px "JetBrains Mono", monospace';
+      for(let i=0;i<cols;i++){ x.fillStyle=PAL[i%PAL.length]; x.fillText(chars[Math.floor(Math.random()*chars.length)], i*fs, drops[i]*fs);
+        if(drops[i]*fs>h && Math.random()>0.975) drops[i]=0; drops[i]++; }
+    }
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+})();
+</script>
+<script>
+document.querySelectorAll('.file').forEach(r => r.addEventListener('click', () => {
+  document.querySelectorAll('.file').forEach(x => x.setAttribute('aria-pressed', x === r ? 'true' : 'false'));
+  document.querySelectorAll('.xp').forEach(p => { p.hidden = p.id !== r.dataset.xp; });
+}));
+</script>
+</body>
+</html>
