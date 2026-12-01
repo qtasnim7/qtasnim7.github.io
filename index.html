@@ -157,6 +157,9 @@ details[open] .chev{transform:rotate(90deg)}
 .tile.key{border-color:rgba(19,138,72,.4)}
 [hidden]{display:none!important}
 
+.paper-pts{margin:4px 0 0;padding-left:18px;font-size:15px;color:var(--ink)}
+.paper-pts li{margin:4px 0}
+.paper-pts li::marker{color:var(--mint)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:0}
 .chips li{font-family:var(--mono);font-size:13px;color:var(--ink);background:var(--panel-2);border:1px solid var(--line);border-radius:6px;padding:6px 12px}
 .skillgroup + .skillgroup{margin-top:18px}
@@ -209,6 +212,9 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
         <p class="cmd">cat about.txt</p>
         <div class="out"><p class="about" data-type>My journey in technology began with networking and grew through teaching, industry work and continuous learning. After working as a Cisco Networking Academy instructor, university lecturer and Technical Support Engineer, I now focus on cybersecurity, with an interest in connecting academic research to real-world application.<span class="caret" id="herocaret" aria-hidden="true"></span></p></div>
 
+        <p class="cmd">cat research_interests.txt</p>
+        <div class="out roles">Security of LLM-integrated applications<span class="sep">|</span>AI security<span class="sep">|</span>Network security</div>
+
         <p class="cmd">tree -L 2 ~</p>
         <pre class="out tree" aria-label="Site map"><a href="#top">~</a>
 ├── <a href="#highlights">highlights/</a>
@@ -248,6 +254,10 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
           <span class="kind">conference paper · IACyC 2026</span>
           <h3>An Empirical Study of Layered Defenses Against Semantic Attacks on LLM-Integrated Applications</h3>
           <p class="muted">S. M. Dedar Alam, <b style="color:var(--head)">Quazi Fariha Tasnim</b>, Mahdi Mohammad Shibli</p>
+          <ul class="paper-pts">
+            <li>Evaluated five defence settings on a tool-using LLM agent: 215 test inputs, two models, 6,450 trials, with attack success measured by logged forbidden actions</li>
+            <li>Found that the WAF and rule-based guardrail profiles covered different attacks; only the setup adding a tool-execution policy reduced logged impact to zero</li>
+          </ul>
         </article>
         <article class="panel feature">
           <span class="kind">hackathon · 1st place overall &amp; track A</span>
@@ -275,7 +285,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
             <ul>
               <li>Delivered Cisco Networking Academy CCNA programmes to local and international learners of diverse ages and professional backgrounds</li>
               <li>Taught computer networks and discrete mathematics, served as course facilitator, and provided academic counselling</li>
-              <li>Designed and led a webinar (CCNA for Career Growth), a hands-on workshop (Basic Connectivity) and a Linux bootcamp</li>
+              <li>Organised and delivered seminars, a CCNA career webinar (CCNA for Career Growth), a hands-on connectivity workshop and a Linux bootcamp</li>
               <li>Contributed articles to the AIUBICEInsights series</li>
             </ul>
           </div>
@@ -306,13 +316,13 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
       <h2>Academic background</h2>
       <div class="grid g2">
         <article class="panel">
-          <span class="date">2025 – present</span>
+          <span class="date">Sep 2025 – Sep 2027 (expected)</span>
           <h3 style="margin-top:12px">Erasmus Mundus Joint Master in Cybersecurity (CyberMACS)</h3>
           <p class="org">Kadir Has University, Istanbul · SRH University of Applied Sciences, Berlin</p>
-          <p class="muted" style="margin-top:10px">First-year CGPA 3.68 / 4.00. Continued CCNA instruction for fellow CyberMACS students.</p>
+          <p class="muted" style="margin-top:10px">Year 1 at Kadir Has University, CGPA 3.68 / 4.00. Year 2 at SRH University of Applied Sciences, Berlin Campus. Conducted CCNA classes for fellow CyberMACS students.</p>
         </article>
         <article class="panel">
-          <span class="date">2017 – 2021</span>
+          <span class="date">Jul 2017 – Oct 2021</span>
           <h3 style="margin-top:12px">BSc in Computer Information Systems</h3>
           <p class="org">American International University–Bangladesh</p>
           <p class="muted" style="margin-top:10px">Summa Cum Laude, CGPA 3.95 / 4.00; Dean's List in four semesters. Electives in Human–Computer Interaction, Network Security, and Data Warehousing &amp; Data Mining.</p>
@@ -336,8 +346,9 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
       <p class="path">~/<b>certifications/cisco</b></p>
       <h2>Cisco certifications</h2>
       <div class="tiles">
-        <div class="tile key"><span class="type">certification</span><b>Cisco Certified Network Associate (CCNA)</b><span class="src">Cisco · 2021</span></div>
-        <div class="tile key"><span class="type">certification</span><b>CyberOps Associate</b><span class="src">Cisco</span></div>
+        <div class="tile key"><span class="type">certification</span><b>Cisco Certified Network Associate (CCNA)</b><span class="src">Cisco · certified 2021</span></div>
+        <div class="tile key"><span class="type">instructor · active</span><b>CCNA Instructor</b><span class="src">Cisco Networking Academy</span></div>
+        <div class="tile"><span class="type">training</span><b>CyberOps Associate</b><span class="src">Cisco Networking Academy</span></div>
         <div class="tile"><span class="type">course</span><b>Network Security</b><span class="src">Cisco Networking Academy</span></div>
         <div class="tile"><span class="type">course</span><b>IoT Fundamentals: Connecting Things</b><span class="src">Cisco Networking Academy</span></div>
       </div>
@@ -375,9 +386,13 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
       <p class="path">~/<b>skills</b></p>
       <h2>Technical toolkit</h2>
       <div class="panel">
-        <div class="skillgroup"><p>// networking &amp; security</p><ul class="chips"><li>Routing &amp; switching</li><li>Wireshark</li><li>Cisco Packet Tracer</li><li>GNS3</li><li>Linux CLI</li></ul></div>
-        <div class="skillgroup"><p>// systems &amp; integration</p><ul class="chips"><li>API integration</li><li>VMware</li><li>VirtualBox</li><li>SQL</li></ul></div>
-        <div class="skillgroup"><p>// programming &amp; design</p><ul class="chips"><li>Python</li><li>Java</li><li>C / C++</li><li>C#</li><li>PHP</li><li>UML</li><li>draw.io</li><li>Lucidchart</li></ul></div>
+        <div class="skillgroup"><p>// networking &amp; security</p><ul class="chips"><li>Routing &amp; switching</li><li>Wireshark (packet capture, troubleshooting)</li><li>Cisco Packet Tracer</li><li>GNS3</li><li>Linux CLI (network configuration, troubleshooting)</li></ul></div>
+        <div class="skillgroup"><p>// penetration testing (coursework)</p><ul class="chips"><li>Nmap</li><li>Shodan</li><li>Metasploit</li><li>Burp Suite</li><li>sqlmap</li><li>DVWA web testing (incl. XSS)</li></ul></div>
+        <div class="skillgroup"><p>// cryptography (coursework)</p><ul class="chips"><li>RSA</li><li>Digital signatures</li><li>SHA-256</li><li>Classical-cipher analysis</li><li>DES cryptanalysis concepts</li></ul></div>
+        <div class="skillgroup"><p>// systems &amp; integration</p><ul class="chips"><li>API integration</li><li>VMware Workstation</li><li>VirtualBox</li><li>SQL</li></ul></div>
+        <div class="skillgroup"><p>// programming &amp; web (studied)</p><ul class="chips"><li>Python</li><li>C</li><li>C++</li><li>C#</li><li>Java</li><li>PHP</li><li>HTML</li><li>CSS</li></ul></div>
+        <div class="skillgroup"><p>// design &amp; diagrams</p><ul class="chips"><li>UML</li><li>ER diagrams</li><li>draw.io</li><li>Dia</li><li>Lucidchart</li></ul></div>
+        <div class="skillgroup"><p>// language</p><ul class="chips"><li>English: IELTS 7.5 overall (L 8.5 · R 7.5 · W 6.5 · S 7.0)</li></ul></div>
       </div>
     </section>
 
